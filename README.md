@@ -24,6 +24,7 @@ Notes:
 
 - If you use the precompiled binary launcher, the job runner needs network access to GitHub Releases on first run, so the plugin can download the standalone `meta-package-manager` binary.
 - If you use the `uvx` launcher, `uvx` must already be installed and available on every target server where the plugin will run.
+- MPM 8.3.0 requires Python 3.11 or newer when using `UVX`.  By default, uv can download a compatible Python runtime if needed.  If Python downloads are disabled or the server is offline, make sure a compatible runtime is already available.  The `Binary` launcher includes its own Python runtime.
 - Read-only tools such as reports and SBOM generation usually work with normal user permissions.
 - Mutating tools such as install, upgrade, remove, and restore may require administrator or root privileges, depending on the package manager.
 - When the job runner is already root, the plugin passes `--no-sudo` to MPM so package managers run directly without requiring the `sudo` executable.
@@ -140,6 +141,7 @@ The bundled `meta-package-manager` supports the following maintained package man
 - [`composer`](https://getcomposer.org)
 - [`conda`](https://conda.org)
 - [`cpan`](https://www.cpan.org)
+- [`cran`](https://mpm.run/managers/cran/)
 - [`deb-get`](https://github.com/wimpysworld/deb-get)
 - [`dkp-pacman`](https://mpm.run/managers/dkp-pacman/)
 - [`dnf`](https://github.com/rpm-software-management/dnf)
@@ -185,6 +187,7 @@ The bundled `meta-package-manager` supports the following maintained package man
 - [`nimble`](https://mpm.run/managers/nimble/)
 - [`nix`](https://nixos.org)
 - [`npm`](https://www.npmjs.com)
+- [`octave`](https://mpm.run/managers/octave/)
 - [`oh-my-fish`](https://mpm.run/managers/oh-my-fish/)
 - [`ollama`](https://mpm.run/managers/ollama/)
 - [`opam`](https://mpm.run/managers/opam/)
@@ -208,6 +211,7 @@ The bundled `meta-package-manager` supports the following maintained package man
 - [`pkgit`](https://mpm.run/managers/pkgit/)
 - [`pkgm`](https://mpm.run/managers/pkgm/)
 - [`platformio-core`](https://mpm.run/managers/platformio-core/)
+- [`pmerge`](https://mpm.run/managers/pmerge/)
 - [`pnpm`](https://pnpm.io)
 - [`ports`](https://www.freebsd.org/ports/)
 - [`protonplus`](https://mpm.run/managers/protonplus/)
@@ -297,6 +301,7 @@ For older MPM configuration files or environment variables, please also check th
 - Negative manager settings such as `no_brew = true` and `MPM_NO_BREW=true` become `brew = false` and `MPM_BREW=false`.
 - Cooldown configuration now uses `[mpm.cooldown]` with `period` and `policy` keys.  The old `[mpm] cooldown` string still sets the period with a deprecation warning.
 - Automatically discovered configuration files now layer together, with project settings taking precedence over machine-wide settings.  MPM reads these files in addition to the plugin's parameters.
+- Starting in MPM 8.3.0, a list set in both project and machine-wide configuration files is taken from the project file alone, rather than combining the two lists.
 
 The plugin's `Package Managers` JSON format is unchanged.  Please see the upstream [MPM release notes](https://github.com/kdeldycke/meta-package-manager/releases) for the configuration migration details.
 
@@ -367,6 +372,7 @@ Behavior notes:
 - The generated filename looks like `sbom-STANDARD-SERVERID.EXT`, for example `sbom-spdx-s12345.json`.
 - The file is attached to the job output for download or downstream workflow use.
 - `CycloneDX` only supports `JSON` and `XML`.
+- MPM 8.3.0 uses registered ecosystem pURLs where available, such as `pkg:pypi/` for pip packages.  CycloneDX retains the manager-based identifier as `bom-ref`; SPDX retains it as an additional external reference.  Please account for this change if downstream tools consume the generated SBOMs.
 - By default, SBOM generation is fully offline and only uses local package-manager data.
 - If `Vulnerability Lookup` is enabled, the plugin passes `--network` to `meta-package-manager`, which sends package coordinates to [OSV.dev](https://osv.dev) for vulnerability lookup.  Leave this disabled if your environment should not make external SBOM enrichment requests.
 
